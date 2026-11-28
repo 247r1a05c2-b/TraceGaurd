@@ -122,7 +122,7 @@ def client_score(client_id: str) -> dict:
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "tracegaurd-api", "version": "4.1.0", "database": database_status(), "clients": len(clients)}
+    return {"status": "ok", "service": "tracegaurd-api", "version": "4.2.0", "database": database_status(), "clients": len(clients)}
 
 
 @app.get("/api/v1/database/status")
