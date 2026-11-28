@@ -19,7 +19,8 @@ def test_password_policy_rejects_short_passwords():
 def test_production_secret_is_required(monkeypatch):
     from app.security import _load_signing_secret
 
-    monkeypatch.setenv("TRACEGAURD_ENV", "production")
+    import app.security as security
+    monkeypatch.setattr(security, "IS_PRODUCTION", True)
     monkeypatch.delenv("TRACEGAURD_SECRET", raising=False)
     with pytest.raises(RuntimeError, match="TRACEGAURD_SECRET"):
         _load_signing_secret()
@@ -28,7 +29,8 @@ def test_production_secret_is_required(monkeypatch):
 def test_production_secret_must_be_long_enough(monkeypatch):
     from app.security import _load_signing_secret
 
-    monkeypatch.setenv("TRACEGAURD_ENV", "production")
+    import app.security as security
+    monkeypatch.setattr(security, "IS_PRODUCTION", True)
     monkeypatch.setenv("TRACEGAURD_SECRET", "too-short")
     with pytest.raises(RuntimeError, match="32 characters"):
         _load_signing_secret()
