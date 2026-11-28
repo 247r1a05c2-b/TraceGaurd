@@ -11,6 +11,10 @@ DEMO_EMAIL = os.getenv("DEMO_ENGINEER_EMAIL", "engineer@tracegaurd.ai").strip().
 DEMO_PASSWORD = os.getenv("DEMO_ENGINEER_PASSWORD", "").strip()
 if not DEMO_PASSWORD and not IS_PRODUCTION:
     DEMO_PASSWORD = "TraceGaurd@123"
+if IS_PRODUCTION and not os.getenv("DEMO_ENGINEER_EMAIL", "").strip():
+    raise RuntimeError("DEMO_ENGINEER_EMAIL must be configured in production.")
+if IS_PRODUCTION and len(DEMO_PASSWORD) < 12:
+    raise RuntimeError("DEMO_ENGINEER_PASSWORD must contain at least 12 characters in production.")
 
 
 def _load_signing_secret() -> bytes:
@@ -59,7 +63,7 @@ def ensure_demo_user() -> None:
         if user is None:
             session.add(UserRecord(email=DEMO_EMAIL, role="SOFTWARE_ENGINEER", password_hash=hash_password(DEMO_PASSWORD), is_active=True))
             session.commit()
-        elif not user.password_hash:
+        else:
             user.password_hash = hash_password(DEMO_PASSWORD)
             user.is_active = True
             session.commit()
