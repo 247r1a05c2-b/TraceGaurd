@@ -10,6 +10,7 @@ env:
   DEMO_ENGINEER_EMAIL: engineer@tracegaurd.ai
   DEMO_ENGINEER_PASSWORD: ci-test-password
   TRACEGAURD_SECRET: ci-session-secret-for-tests-only
+  TRACEGAURD_ENV: development
   TRACEGAURD_CLIENT_INGEST_SECRET: ci-client-secret-for-tests-only
 
 permissions:
