@@ -14,7 +14,6 @@ type View = 'Overview'|'Clients'|'Incidents'|'Investigation'|'Agents'|'Evidence'
 const configuredApi = String(import.meta.env.VITE_API_URL || '').trim().replace(/\/$/,'')
 const API = configuredApi && !/localhost|127\.0\.0\.1/i.test(configuredApi) ? configuredApi : ''
 const DEMO_EMAIL=import.meta.env.VITE_DEMO_EMAIL||'engineer@tracegaurd.ai'
-const DEMO_PASSWORD=import.meta.env.VITE_DEMO_PASSWORD||'TraceGaurd@123'
 
 async function api<T=any>(path:string, options:RequestInit={}, token?:string):Promise<T>{
  const r=await fetch(`${API}${path}`,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{}) ,...(options.headers||{})}})
@@ -25,8 +24,8 @@ const Metric=({label,value,sub}:{label:string;value:React.ReactNode;sub:string})
 const Empty=({text}:{text:string})=><div className="empty">◌<p>{text}</p></div>
 
 function Login({onLogin}:{onLogin:(e:string,p:string)=>Promise<void>}){
- const [email,setEmail]=useState(DEMO_EMAIL),[password,setPassword]=useState(DEMO_PASSWORD),[error,setError]=useState('')
- return <div className="login"><div className="login-visual"><div className="login-grid"/><div className="hero-copy"><div className="logo">TRACE<span>GAURD</span></div><p className="kicker">AUTONOMOUS INCIDENT INTELLIGENCE</p><h1>Monitor. Diagnose.<br/><i>Resolve safely.</i></h1><p>Multi-client website monitoring, LangGraph orchestration, RAG-grounded RCA and human-gated remediation.</p><div className="mini-flow"><b>MONITOR</b><span>→</span><b>RCA</b><span>→</span><b>RAG</b><span>→</span><b>GUARDRAIL</b></div></div></div><div className="login-form"><div><div className="logo dark">TRACE<span>GAURD</span></div><p className="kicker">SOFTWARE ENGINEER CONSOLE</p><h2>Welcome back</h2><p className="muted">Enter the incident command center.</p></div><form onSubmit={async e=>{e.preventDefault();setError('');try{await onLogin(email,password)}catch(x){setError((x as Error).message)}}}><label>Work email<input value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label>{error&&<div className="error">{error}</div>}<button className="primary wide">Enter Command Center ↗</button></form><div className="demo">Demo · {DEMO_EMAIL} · {DEMO_PASSWORD}</div></div></div>
+ const [email,setEmail]=useState(DEMO_EMAIL),[password,setPassword]=useState(''),[error,setError]=useState('')
+ return <div className="login"><div className="login-visual"><div className="login-grid"/><div className="hero-copy"><div className="logo">TRACE<span>GAURD</span></div><p className="kicker">AUTONOMOUS INCIDENT INTELLIGENCE</p><h1>Monitor. Diagnose.<br/><i>Resolve safely.</i></h1><p>Multi-client website monitoring, LangGraph orchestration, RAG-grounded RCA and human-gated remediation.</p><div className="mini-flow"><b>MONITOR</b><span>→</span><b>RCA</b><span>→</span><b>RAG</b><span>→</span><b>GUARDRAIL</b></div></div></div><div className="login-form"><div><div className="logo dark">TRACE<span>GAURD</span></div><p className="kicker">SOFTWARE ENGINEER CONSOLE</p><h2>Welcome back</h2><p className="muted">Enter the incident command center.</p></div><form onSubmit={async e=>{e.preventDefault();setError('');try{await onLogin(email,password)}catch(x){setError((x as Error).message)}}}><label>Work email<input value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label>{error&&<div className="error">{error}</div>}<button className="primary wide">Enter Command Center ↗</button></form><div className="demo">Engineer account: {DEMO_EMAIL} · Enter your configured password.</div></div></div>
 }
 
 function App(){
