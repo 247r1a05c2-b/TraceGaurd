@@ -6,12 +6,28 @@ import secrets
 import time
 from datetime import datetime, timedelta, timezone
 
+IS_PRODUCTION = os.getenv("TRACEGAURD_ENV", "development").strip().lower() in {"prod", "production"}
 DEMO_EMAIL = os.getenv("DEMO_ENGINEER_EMAIL", "engineer@tracegaurd.ai").strip().lower()
-DEMO_PASSWORD = os.getenv("DEMO_ENGINEER_PASSWORD", "TraceGaurd@123").strip()
-# A development fallback keeps the hackathon demo runnable without an extra setup step.
-# Set TRACEGAURD_SECRET in Vercel/production to a long random secret.
-_SECRET = os.getenv("TRACEGAURD_SECRET", "tracegaurd-hackathon-demo-secret-change-in-production").encode()
+DEMO_PASSWORD = os.getenv("DEMO_ENGINEER_PASSWORD", "").strip()
+if not DEMO_PASSWORD and not IS_PRODUCTION:
+    DEMO_PASSWORD = "TraceGaurd@123"
+
+
+def _load_signing_secret() -> bytes:
+    configured = os.getenv("TRACEGAURD_SECRET", "").strip()
+    if configured:
+        if len(configured) < 32:
+            raise RuntimeError("TRACEGAURD_SECRET must contain at least 32 characters.")
+        return configured.encode()
+    if IS_PRODUCTION:
+        raise RuntimeError("TRACEGAURD_SECRET must be configured in production.")
+    return secrets.token_bytes(32)
+
+
+_SECRET = _load_signing_secret()
 SESSION_HOURS = int(os.getenv("SESSION_HOURS", "8"))
+if not 1 <= SESSION_HOURS <= 168:
+    raise RuntimeError("SESSION_HOURS must be between 1 and 168.")
 
 
 def _hash_password(password: str, salt: bytes) -> str:
@@ -35,6 +51,8 @@ def verify_password(password: str, encoded: str | None) -> bool:
 
 
 def ensure_demo_user() -> None:
+    if not DEMO_PASSWORD:
+        return
     from .database import SessionLocal, UserRecord
     with SessionLocal() as session:
         user = session.get(UserRecord, DEMO_EMAIL)
@@ -92,7 +110,7 @@ def verify_token(token: str) -> str | None:
         raw = base64.urlsafe_b64decode(token.encode()).decode()
         email, expires, nonce, signature = raw.rsplit("|", 3)
         expected = hmac.new(_SECRET, f"{email}|{expires}|{nonce}".encode(), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(signature, expected) or int(expires) < int(time.time()):
+        if not hmac.compare_digest(signature, expected) or int(expires) <= int(time.time()):
             return None
         return email if session_is_active(token, email) else None
     except Exception:
