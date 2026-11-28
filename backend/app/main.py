@@ -22,8 +22,24 @@ from .security import issue_token, verify_credentials, verify_token
 from .simulator import available_scenarios, generate_scenario
 from .store import store
 
-app = FastAPI(title="TraceGaurd API", version="4.1.0", description="Multi-client incident monitoring, multi-agent RCA, RAG evidence, human guardrails and controlled remediation")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app = FastAPI(title="TraceGaurd API", version="4.2.0", description="Multi-client incident monitoring, multi-agent RCA, RAG evidence, human guardrails and controlled remediation")
+
+
+def configured_cors_origins() -> list[str]:
+    raw = os.getenv("CORS_ORIGINS", "").strip()
+    production = os.getenv("TRACEGAURD_ENV", "development").strip().lower() in {"prod", "production"}
+    if production and not raw:
+        raise RuntimeError("CORS_ORIGINS must be set to the deployed frontend origin in production.")
+    origins = [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()] if raw else [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+    if production and "*" in origins:
+        raise RuntimeError("Wildcard CORS is not allowed in production.")
+    return origins
+
+
+app.add_middleware(CORSMiddleware, allow_origins=configured_cors_origins(), allow_credentials=True, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], allow_headers=["Authorization", "Content-Type"])
 bearer = HTTPBearer(auto_error=False)
 
 with SessionLocal() as _session:
